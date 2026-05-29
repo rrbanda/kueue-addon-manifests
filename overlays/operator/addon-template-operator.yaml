@@ -1,0 +1,146 @@
+apiVersion: addon.open-cluster-management.io/v1alpha1
+kind: AddOnTemplate
+metadata:
+  name: kueue-addon-0.1.4
+spec:
+  addonName: multicluster-kueue-manager
+  agentSpec:
+    workload:
+      manifests:
+        - apiVersion: rbac.authorization.k8s.io/v1
+          kind: ClusterRoleBinding
+          metadata:
+            name: kueue-resourceflavor-ocm-rolebinding
+          roleRef:
+            apiGroup: rbac.authorization.k8s.io
+            kind: ClusterRole
+            name: kueue-resourceflavor-editor-role
+          subjects:
+            - kind: ServiceAccount
+              name: klusterlet-work-sa
+              namespace: open-cluster-management-agent
+        - apiVersion: rbac.authorization.k8s.io/v1
+          kind: ClusterRoleBinding
+          metadata:
+            name: kueue-clusterqueue-ocm-rolebinding
+          roleRef:
+            apiGroup: rbac.authorization.k8s.io
+            kind: ClusterRole
+            name: kueue-clusterqueue-editor-role
+          subjects:
+            - kind: ServiceAccount
+              name: klusterlet-work-sa
+              namespace: open-cluster-management-agent
+        - apiVersion: rbac.authorization.k8s.io/v1
+          kind: ClusterRoleBinding
+          metadata:
+            name: kueue-localqueue-ocm-rolebinding
+          roleRef:
+            apiGroup: rbac.authorization.k8s.io
+            kind: ClusterRole
+            name: kueue-localqueue-editor-role
+          subjects:
+            - kind: ServiceAccount
+              name: klusterlet-work-sa
+              namespace: open-cluster-management-agent
+        - apiVersion: kueue.x-k8s.io/v1beta2
+          kind: ResourceFlavor
+          metadata:
+            name: default-flavor
+        - apiVersion: kueue.x-k8s.io/v1beta2
+          kind: ClusterQueue
+          metadata:
+            name: cluster-queue
+          spec:
+            namespaceSelector: {}
+            resourceGroups:
+              - coveredResources: ["cpu", "memory", "nvidia.com/gpu"]
+                flavors:
+                  - name: "default-flavor"
+                    resources:
+                      - name: "cpu"
+                        nominalQuota: 9
+                      - name: "memory"
+                        nominalQuota: 36Gi
+                      - name: "nvidia.com/gpu"
+                        nominalQuota: 3
+        - apiVersion: kueue.x-k8s.io/v1beta2
+          kind: LocalQueue
+          metadata:
+            namespace: default
+            name: user-queue
+          spec:
+            clusterQueue: cluster-queue
+        # --- Operator resources (fill in CHANGEME values for your environment) ---
+        - apiVersion: rbac.authorization.k8s.io/v1
+          kind: ClusterRoleBinding
+          metadata:
+            name: CHANGEME-olm-cluster-role-binding # e.g. kueue-olm-rolebinding
+          roleRef:
+            apiGroup: rbac.authorization.k8s.io
+            kind: ClusterRole
+            name: CHANGEME-olm-cluster-role # e.g. kueue-olm-role
+          subjects:
+            - kind: ServiceAccount
+              name: klusterlet-work-sa
+              namespace: open-cluster-management-agent
+        - apiVersion: v1
+          kind: Namespace
+          metadata:
+            name: CHANGEME-kueue-operator-ns # e.g. openshift-kueue-operator
+        - apiVersion: operators.coreos.com/v1
+          kind: OperatorGroup
+          metadata:
+            name: CHANGEME-kueue-operator-group # e.g. kueue-operator-group
+            namespace: CHANGEME-kueue-operator-ns
+          spec:
+            upgradeStrategy: Default
+        - apiVersion: operators.coreos.com/v1alpha1
+          kind: Subscription
+          metadata:
+            name: CHANGEME-kueue-operator # e.g. kueue-operator
+            namespace: CHANGEME-kueue-operator-ns
+          spec:
+            channel: CHANGEME # e.g. stable
+            installPlanApproval: Automatic
+            name: CHANGEME-kueue-operator
+            source: CHANGEME # e.g. redhat-operators
+            sourceNamespace: CHANGEME # e.g. openshift-marketplace
+            startingCSV: CHANGEME # e.g. kueue-operator.v0.16.0
+        - apiVersion: kueue.openshift.io/v1
+          kind: Kueue
+          metadata:
+            name: cluster
+            annotations:
+              addon.open-cluster-management.io/deletion-orphan: ""
+            labels:
+              app.kubernetes.io/name: kueue-operator
+          spec:
+            config:
+              integrations:
+                frameworks:
+                  - BatchJob
+            managementState: Managed
+        - apiVersion: v1
+          kind: Namespace
+          metadata:
+            name: CHANGEME-cert-manager-ns # e.g. cert-manager-operator
+        - apiVersion: operators.coreos.com/v1
+          kind: OperatorGroup
+          metadata:
+            name: CHANGEME-cert-manager-group # e.g. cert-manager-operator-group
+            namespace: CHANGEME-cert-manager-ns
+          spec:
+            upgradeStrategy: Default
+        - apiVersion: operators.coreos.com/v1alpha1
+          kind: Subscription
+          metadata:
+            name: CHANGEME-cert-manager-operator # e.g. openshift-cert-manager-operator
+            namespace: CHANGEME-cert-manager-ns
+          spec:
+            channel: CHANGEME # e.g. stable-v1
+            installPlanApproval: Automatic
+            name: CHANGEME-cert-manager-operator
+            source: CHANGEME # e.g. redhat-operators
+            sourceNamespace: CHANGEME # e.g. openshift-marketplace
+            startingCSV: CHANGEME # e.g. cert-manager-operator.v1.14.1

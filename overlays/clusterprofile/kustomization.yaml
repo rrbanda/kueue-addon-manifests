@@ -1,0 +1,14 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+# ClusterProfile mode: uses the ClusterProfile API (Kueue v0.16.0+) for
+# MultiKueueCluster management instead of the legacy secret-copy approach.
+
+resources:
+  - ../../base
+
+patches:
+  - path: enable-clusterprofile-patch.yaml
+    target:
+      kind: Deployment
+      name: kueue-addon-controller

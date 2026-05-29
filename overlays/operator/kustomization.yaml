@@ -1,0 +1,19 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+# Operator mode: installs Kueue via OLM operator (OpenShift) instead of
+# assuming Kueue is pre-installed. Includes cert-manager operator and
+# a NetworkPolicy for egress.
+#
+# Before applying, edit addon-template-operator.yaml and replace all
+# CHANGEME values with your environment-specific operator configuration.
+
+resources:
+  - ../../base
+  - networkpolicy.yaml
+
+patches:
+  - path: addon-template-operator.yaml
+    target:
+      kind: AddOnTemplate
+      name: kueue-addon-0.1.4

@@ -1,0 +1,23 @@
+apiVersion: addon.open-cluster-management.io/v1alpha1
+kind: ClusterManagementAddOn
+metadata:
+  name: multicluster-kueue-manager
+spec:
+  addOnMeta:
+    displayName: Multicluster Kueue Manager
+    description: >-
+      Provides an integration with Kueue to simplify MultiKueue setup,
+      centralize Kueue resource management and enhance multicluster
+      scheduling capabilities.
+  supportedConfigs:
+    - group: addon.open-cluster-management.io
+      resource: addontemplates
+  installStrategy:
+    type: Placements
+    placements:
+      - name: default
+        namespace: kueue-system
+        configs:
+          - name: kueue-addon-0.1.4
+            group: addon.open-cluster-management.io
+            resource: addontemplates

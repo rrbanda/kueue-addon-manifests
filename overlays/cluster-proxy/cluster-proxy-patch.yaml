@@ -1,0 +1,15 @@
+kind: Deployment
+apiVersion: apps/v1
+metadata:
+  name: kueue-addon-controller
+  namespace: open-cluster-management-addon
+spec:
+  template:
+    spec:
+      containers:
+        - name: kueue-addon-controller
+          env:
+            - name: CLUSTER_PROXY_URL
+              value: "CHANGEME" # e.g. https://cluster-proxy.example.com/clusters/
+            - name: CLUSTER_PROXY_IMPERSONATION_ENABLED
+              value: "true"

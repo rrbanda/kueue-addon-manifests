@@ -1,0 +1,14 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+# Cluster proxy mode: routes managed cluster traffic through a cluster proxy.
+# Edit cluster-proxy-patch.yaml to set your CLUSTER_PROXY_URL before applying.
+
+resources:
+  - ../../base
+
+patches:
+  - path: cluster-proxy-patch.yaml
+    target:
+      kind: Deployment
+      name: kueue-addon-controller

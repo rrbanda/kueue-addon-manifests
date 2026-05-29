@@ -1,0 +1,8 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+# Legacy mode (default): ManagedServiceAccount + secret-based auth for MultiKueue.
+# This overlay applies the base manifests as-is with no modifications.
+
+resources:
+  - ../../base

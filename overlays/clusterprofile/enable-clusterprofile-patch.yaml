@@ -1,0 +1,13 @@
+kind: Deployment
+apiVersion: apps/v1
+metadata:
+  name: kueue-addon-controller
+  namespace: open-cluster-management-addon
+spec:
+  template:
+    spec:
+      containers:
+        - name: kueue-addon-controller
+          env:
+            - name: ENABLE_CLUSTERPROFILE
+              value: "true"
